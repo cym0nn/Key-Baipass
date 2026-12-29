@@ -51,7 +51,8 @@ async function bypass(req, res) {
     console.log('KeyBypass replied', r.status, text.slice(0, 500));
     let data = {};
     try { data = JSON.parse(text); } catch {}
-    if (data.success && /^https?:\/\//i.test(data.direct)) return send(res, 200, { direct: data.direct });
+    const direct = data.success ? String(data.direct || '') : '';
+    if (direct) return send(res, 200, { direct });
     send(res, 502, { error: data.error || data.message || `KeyBypass replied ${r.status}: ${text.slice(0, 200)}` });
   } catch {
     send(res, 502, { error: 'Could not reach KeyBypass. Try again.' });

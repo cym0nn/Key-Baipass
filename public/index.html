@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KeyBaipass</title>
+<title>KeyBypass</title>
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -29,14 +29,14 @@ button:disabled{opacity:.5}
 input:focus-visible{outline:0}
 .frame{margin-top:16px;padding:18px;border-left:4px solid var(--red)}
 .frame small{color:var(--dim);display:block;overflow-wrap:anywhere}
-.frame p{font:15px var(--mono);margin:8px 0 14px;overflow-wrap:anywhere}
+.frame p{white-space:pre-wrap;max-height:220px;overflow:auto;font:15px var(--mono);margin:8px 0 14px;overflow-wrap:anywhere}
 .acts{display:flex;gap:10px}
 .acts>*{flex:1;text-align:center}
 #clear{margin-top:20px}
 [hidden]{display:none}
 </style>
 <main>
-<h1>KeyBaipass</h1>
+<h1>KeyBypass</h1>
 <p class="sub">Paste a link and press Enter.</p>
 <div class="console">
   <div class="bar">console</div>
@@ -65,10 +65,13 @@ function frame({ from, to }) {
   const copy = make('button', 'Copy link'), open = make('a', 'Open link', 'btn main');
   copy.onclick = () => navigator.clipboard.writeText(to).then(() => {
     copy.textContent = 'Copied';
-    setTimeout(() => copy.textContent = 'Copy link', 1500);
+    setTimeout(() => copy.textContent = isLink ? 'Copy link' : 'Copy', 1500);
   }, () => log('Could not copy. Select the link instead.', 'err'));
-  open.href = to; open.target = '_blank'; open.rel = 'noopener noreferrer';
-  acts.append(copy, open);
+  const isLink = /^https?:\/\/\S+$/i.test(to);
+  if (!isLink) copy.textContent = 'Copy';
+  if (isLink) open.href = to; open.target = '_blank'; open.rel = 'noopener noreferrer';
+  acts.append(copy);
+  if (isLink) acts.append(open);
   box.append(make('small', 'From ' + from), make('p', to), acts);
   return box;
 }

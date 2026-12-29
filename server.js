@@ -47,9 +47,12 @@ async function bypass(req, res) {
       body: JSON.stringify({ url: url.href }),
       signal: AbortSignal.timeout(60000),
     });
-    const data = await r.json();
+    const text = await r.text();
+    console.log('KeyBypass replied', r.status, text.slice(0, 500));
+    let data = {};
+    try { data = JSON.parse(text); } catch {}
     if (data.success && /^https?:\/\//i.test(data.direct)) return send(res, 200, { direct: data.direct });
-    send(res, 502, { error: data.error || 'Bypass failed. Try again.' });
+    send(res, 502, { error: data.error || data.message || `KeyBypass replied ${r.status}: ${text.slice(0, 200)}` });
   } catch {
     send(res, 502, { error: 'Could not reach KeyBypass. Try again.' });
   }
